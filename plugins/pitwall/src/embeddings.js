@@ -7,7 +7,8 @@ export const MODELS = {
   'Snowflake/snowflake-arctic-embed-s': { pooling: 'cls', queryPrefix: BGE_QUERY, docPrefix: '' },
 };
 const RERANKER_ID = 'Xenova/ms-marco-MiniLM-L-6-v2';
-const quiet = { dtype: 'q8', progress_callback: () => {} };
+// The CPU arena keeps its high-water mark for every input shape (~1.3 GB here); without it memory returns after each call.
+const quiet = { dtype: 'q8', progress_callback: () => {}, session_options: { enableCpuMemArena: false, enableMemPattern: false } };
 
 /** Returns an embedder bound to one model; the model loads lazily on first use. */
 export function createEmbedder(modelId) {
