@@ -1,4 +1,4 @@
-// PreToolUse Agent: refuse a codex:* spawn with no name and a Claude spawn the usage verdict sends to Codex, then git-ignore .handoff/ and record HEAD. Any error lets the spawn through.
+// PreToolUse Agent (main session and subagents alike): refuse a codex:* spawn with no name and a Claude spawn the usage verdict sends to Codex, then git-ignore .handoff/ and record HEAD. Any error lets the spawn through.
 import { execFileSync } from 'node:child_process'
 import { readFileSync } from 'node:fs'
 import { join } from 'node:path'
@@ -37,7 +37,7 @@ try {
     const cwd = input.cwd || process.cwd()
     ensureHandoffExcluded(cwd)
     saveSpawnHead(cwd, git(cwd, 'rev-parse', 'HEAD'))
-  } else if (!input.agent_id && !ALWAYS_CLAUDE.test(type) && !/^\s*claude-only:\s*\S/im.test(String(tool.prompt ?? ''))) {
+  } else if (!ALWAYS_CLAUDE.test(type) && !/^\s*claude-only:\s*\S/im.test(String(tool.prompt ?? ''))) {
     const tier = verdict()
     if (CODEX_ONLY.has(tier)) {
       deny(`the usage verdict is ${tier}, so this job goes to a codex:* agent (codex:sol for work that needs judgement, codex:luna for legwork) with a unique \`name\`. Claude subagents only review at this tier. ${EXEMPT}`)

@@ -79,7 +79,7 @@ test('pre-spawn sends Claude jobs to Codex under a codex-only verdict, except re
   assert.match(denied({ prompt: 'fix' }, 'orchestrate'), /orchestrate/)
   assert.equal(denied({ subagent_type: 'checklist-reviewer', prompt: 'review' }, 'codex-all'), '')
   assert.equal(denied({ subagent_type: 'runner', prompt: 'claude-only: needs gh\nlist PRs' }, 'codex-all'), '')
-  assert.equal(denied({ subagent_type: 'implementer', prompt: 'fix' }, 'codex-all', { agent_id: 'a1' }), '')
+  assert.match(denied({ subagent_type: 'implementer', prompt: 'fix' }, 'codex-all', { agent_id: 'a1' }), /codex-all/)
   assert.equal(denied({ subagent_type: 'implementer', prompt: 'fix' }, 'codex-off'), '')
 })
 
