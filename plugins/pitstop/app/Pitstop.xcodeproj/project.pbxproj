@@ -1,0 +1,197 @@
+// !$*UTF8*$!
+{
+	archiveVersion = 1;
+	classes = {};
+	objectVersion = 60;
+	objects = {
+
+/* Begin PBXBuildFile section */
+		010000000000000000000001 /* Pitstop.swift in Sources */ = {isa = PBXBuildFile; fileRef = 020000000000000000000001; };
+		010000000000000000000002 /* Spool.swift in Sources */ = {isa = PBXBuildFile; fileRef = 020000000000000000000002; };
+		010000000000000000000003 /* Notch.swift in Sources */ = {isa = PBXBuildFile; fileRef = 020000000000000000000003; };
+		010000000000000000000004 /* Jump.swift in Sources */ = {isa = PBXBuildFile; fileRef = 020000000000000000000004; };
+		010000000000000000000005 /* PitstopTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 020000000000000000000005; };
+		010000000000000000000006 /* Spool.swift in Sources */ = {isa = PBXBuildFile; fileRef = 020000000000000000000002; };
+		010000000000000000000007 /* Jump.swift in Sources */ = {isa = PBXBuildFile; fileRef = 020000000000000000000004; };
+/* End PBXBuildFile section */
+
+/* Begin PBXFileReference section */
+		020000000000000000000001 /* Pitstop.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Pitstop.swift; sourceTree = "<group>"; };
+		020000000000000000000002 /* Spool.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Spool.swift; sourceTree = "<group>"; };
+		020000000000000000000003 /* Notch.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Notch.swift; sourceTree = "<group>"; };
+		020000000000000000000004 /* Jump.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Jump.swift; sourceTree = "<group>"; };
+		020000000000000000000005 /* PitstopTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PitstopTests.swift; sourceTree = "<group>"; };
+		020000000000000000000006 /* Pitstop.app */ = {isa = PBXFileReference; explicitFileType = wrapper.application; path = Pitstop.app; sourceTree = BUILT_PRODUCTS_DIR; };
+		020000000000000000000007 /* PitstopTests.xctest */ = {isa = PBXFileReference; explicitFileType = wrapper.cfbundle; path = PitstopTests.xctest; sourceTree = BUILT_PRODUCTS_DIR; };
+/* End PBXFileReference section */
+
+/* Begin PBXGroup section */
+		030000000000000000000001 = {
+			isa = PBXGroup;
+			children = (
+				020000000000000000000001 /* Pitstop.swift */,
+				020000000000000000000002 /* Spool.swift */,
+				020000000000000000000003 /* Notch.swift */,
+				020000000000000000000004 /* Jump.swift */,
+				020000000000000000000005 /* PitstopTests.swift */,
+				030000000000000000000002 /* Products */,
+			);
+			sourceTree = "<group>";
+		};
+		030000000000000000000002 /* Products */ = {
+			isa = PBXGroup;
+			children = (020000000000000000000006, 020000000000000000000007);
+			name = Products;
+			sourceTree = "<group>";
+		};
+/* End PBXGroup section */
+
+/* Begin PBXNativeTarget section */
+		040000000000000000000001 /* Pitstop */ = {
+			isa = PBXNativeTarget;
+			buildConfigurationList = 080000000000000000000002;
+			buildPhases = (060000000000000000000001);
+			buildRules = ();
+			dependencies = ();
+			name = Pitstop;
+			productName = Pitstop;
+			productReference = 020000000000000000000006;
+			productType = "com.apple.product-type.application";
+		};
+		040000000000000000000002 /* PitstopTests */ = {
+			isa = PBXNativeTarget;
+			buildConfigurationList = 080000000000000000000003;
+			buildPhases = (060000000000000000000002);
+			buildRules = ();
+			dependencies = ();
+			name = PitstopTests;
+			productName = PitstopTests;
+			productReference = 020000000000000000000007;
+			productType = "com.apple.product-type.bundle.unit-test";
+		};
+/* End PBXNativeTarget section */
+
+/* Begin PBXProject section */
+		050000000000000000000001 /* Project object */ = {
+			isa = PBXProject;
+			attributes = {LastUpgradeCheck = 2660; };
+			buildConfigurationList = 080000000000000000000001;
+			compatibilityVersion = "Xcode 15.0";
+			developmentRegion = en;
+			hasScannedForEncodings = 0;
+			knownRegions = (en, Base);
+			mainGroup = 030000000000000000000001;
+			productRefGroup = 030000000000000000000002;
+			projectDirPath = "";
+			projectRoot = "";
+			targets = (040000000000000000000001, 040000000000000000000002);
+		};
+/* End PBXProject section */
+
+/* Begin PBXSourcesBuildPhase section */
+		060000000000000000000001 /* App Sources */ = {
+			isa = PBXSourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (010000000000000000000001, 010000000000000000000002, 010000000000000000000003, 010000000000000000000004);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+		060000000000000000000002 /* Test Sources */ = {
+			isa = PBXSourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (010000000000000000000005, 010000000000000000000006, 010000000000000000000007);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+/* End PBXSourcesBuildPhase section */
+
+/* Begin XCBuildConfiguration section */
+		070000000000000000000001 /* Project Debug */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				ALWAYS_SEARCH_USER_PATHS = NO;
+				CODE_SIGN_IDENTITY = "-";
+				CODE_SIGN_STYLE = Manual;
+				DEVELOPMENT_TEAM = "";
+				MACOSX_DEPLOYMENT_TARGET = 14.0;
+				SDKROOT = macosx;
+				SWIFT_VERSION = 6.0;
+			};
+			name = Debug;
+		};
+		070000000000000000000002 /* Project Release */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				ALWAYS_SEARCH_USER_PATHS = NO;
+				CODE_SIGN_IDENTITY = "-";
+				CODE_SIGN_STYLE = Manual;
+				DEVELOPMENT_TEAM = "";
+				MACOSX_DEPLOYMENT_TARGET = 14.0;
+				SDKROOT = macosx;
+				SWIFT_COMPILATION_MODE = wholemodule;
+				SWIFT_OPTIMIZATION_LEVEL = "-O";
+				SWIFT_VERSION = 6.0;
+			};
+			name = Release;
+		};
+		070000000000000000000003 /* App Debug */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				GENERATE_INFOPLIST_FILE = YES;
+				INFOPLIST_KEY_LSUIElement = YES;
+				PRODUCT_BUNDLE_IDENTIFIER = dev.tahirmajid.pitstop;
+				PRODUCT_NAME = "$(TARGET_NAME)";
+			};
+			name = Debug;
+		};
+		070000000000000000000004 /* App Release */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				GENERATE_INFOPLIST_FILE = YES;
+				INFOPLIST_KEY_LSUIElement = YES;
+				PRODUCT_BUNDLE_IDENTIFIER = dev.tahirmajid.pitstop;
+				PRODUCT_NAME = "$(TARGET_NAME)";
+			};
+			name = Release;
+		};
+		070000000000000000000005 /* Test Debug */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				GENERATE_INFOPLIST_FILE = YES;
+				PRODUCT_BUNDLE_IDENTIFIER = dev.tahirmajid.pitstop.tests;
+				PRODUCT_NAME = "$(TARGET_NAME)";
+			};
+			name = Debug;
+		};
+		070000000000000000000006 /* Test Release */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				GENERATE_INFOPLIST_FILE = YES;
+				PRODUCT_BUNDLE_IDENTIFIER = dev.tahirmajid.pitstop.tests;
+				PRODUCT_NAME = "$(TARGET_NAME)";
+			};
+			name = Release;
+		};
+/* End XCBuildConfiguration section */
+
+/* Begin XCConfigurationList section */
+		080000000000000000000001 /* Project configurations */ = {
+			isa = XCConfigurationList;
+			buildConfigurations = (070000000000000000000001, 070000000000000000000002);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Release;
+		};
+		080000000000000000000002 /* App configurations */ = {
+			isa = XCConfigurationList;
+			buildConfigurations = (070000000000000000000003, 070000000000000000000004);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Release;
+		};
+		080000000000000000000003 /* Test configurations */ = {
+			isa = XCConfigurationList;
+			buildConfigurations = (070000000000000000000005, 070000000000000000000006);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Release;
+		};
+/* End XCConfigurationList section */
+	};
+	rootObject = 050000000000000000000001 /* Project object */;
+}
