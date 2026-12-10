@@ -4,7 +4,7 @@ Pitstop sends Claude Code questions, tool permission prompts and alerts to the P
 
 Install the hook with `/plugin install pitstop@pitcrew`. The hook writes to `~/.claude/pitstop/` and tries to open the Mac app in the background when a prompt arrives. Pills come from the `alert` tool and the end of a main-agent turn.
 
-When a tool asks for permission, use **Deny** in Pitstop to refuse it or **Jump** to open the terminal. Approve tool calls and save allow rules in the terminal.
+When a tool asks for permission, use **Deny** in Pitstop to refuse it or **Jump** to open the terminal. Approve tool calls and save allow rules in the terminal. Sessions whose configured permission mode is `auto`, `dontAsk` or `bypassPermissions` send no permission items. In auto mode the classifier approves most calls silently, and a hook can't tell a dialog waiting on you from a command that is still running.
 
 The hook includes the branch, last assistant text and session-mesh address when it can read them. This version of the mod API does not expose the session title or Warp’s tab title, so both fields are omitted.
 
