@@ -53,6 +53,10 @@ final class PitstopDelegate: NSObject, NSApplicationDelegate {
     private(set) var loginError: String?
 
     func applicationDidFinishLaunching(_ notification: Notification) {
+        if let index = CommandLine.arguments.firstIndex(of: "--ax-probe"), index + 1 < CommandLine.arguments.count {
+            Jump.probe(to: CommandLine.arguments[index + 1])
+            exit(0)
+        }
         let service = SMAppService.mainApp
         launchesAtLogin = service.status == .enabled || service.status == .requiresApproval
         let defaults = UserDefaults.standard

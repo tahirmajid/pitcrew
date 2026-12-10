@@ -10,8 +10,9 @@ enum Jump {
         while pid > 1 {
             if let app = NSRunningApplication(processIdentifier: pid), app.activationPolicy == .regular {
                 app.activate()
-                if app.bundleIdentifier?.hasPrefix("dev.warp.") == true, let title = item.tabTitle, !title.isEmpty {
-                    focusWarpTab(pid: pid, title: title)
+                if app.bundleIdentifier?.hasPrefix("dev.warp.") == true, isTrusted(), let marker = markTab(of: item) {
+                    let warp = pid
+                    Task { @MainActor in await cycleToTab(pid: warp, marker: marker) }
                 }
                 return
             }
@@ -30,46 +31,79 @@ enum Jump {
         return titles.firstIndex { $0.localizedCaseInsensitiveContains(query) }
     }
 
-    private static func focusWarpTab(pid: pid_t, title: String) {
-        if !AXIsProcessTrusted() {
-            guard !promptedForAccess else { return }
-            promptedForAccess = true
-            let options = ["AXTrustedCheckOptionPrompt": true] as CFDictionary
-            guard AXIsProcessTrustedWithOptions(options) else { return }
-        }
+    /// Sets the session's terminal title to a unique marker. Claude Code retitles the tab on its next update.
+    private static func markTab(of item: Item) -> String? {
+        var info = kinfo_proc()
+        var size = MemoryLayout<kinfo_proc>.stride
+        var mib = [CTL_KERN, KERN_PROC, KERN_PROC_PID, item.pid]
+        guard sysctl(&mib, 4, &info, &size, nil, 0) == 0, size > 0,
+              info.kp_eproc.e_tdev != -1, let name = devname(info.kp_eproc.e_tdev, S_IFCHR),
+              let tty = FileHandle(forWritingAtPath: "/dev/" + String(cString: name)) else { return nil }
+        defer { try? tty.close() }
+        let marker = "\(item.project) ⏵ \(item.id.suffix(4))"
+        tty.write(Data("\u{1b}]0;\(marker)\u{07}".utf8))
+        return marker
+    }
 
+    /// Warp exposes no tabs to Accessibility, only its menus and the window title of the active tab,
+    /// so press "Switch to Next Tab" in each window until the title shows the marker.
+    private static func cycleToTab(pid: pid_t, marker: String) async {
         let app = AXUIElementCreateApplication(pid)
+        guard let next = menuItem(in: app, titled: "Switch to Next Tab") else { return }
+        try? await Task.sleep(for: .milliseconds(150))
         let windows: [AXUIElement] = attribute(app, kAXWindowsAttribute) ?? []
         for window in windows {
-            let tabs = tabs(in: window)
-            let titles = tabs.map { tab in
-                let title: String? = attribute(tab, kAXTitleAttribute)
-                let description: String? = attribute(tab, kAXDescriptionAttribute)
-                return [title, description].compactMap { $0 }.joined(separator: " ")
+            AXUIElementPerformAction(window, kAXRaiseAction as CFString)
+            AXUIElementSetAttributeValue(app, kAXFocusedWindowAttribute as CFString, window)
+            try? await Task.sleep(for: .milliseconds(80))
+            var seen = Set<String>()
+            for _ in 0..<40 {
+                let title: String = attribute(window, kAXTitleAttribute) ?? ""
+                if matchingTitle(marker, in: [title]) != nil { return }
+                // Back at a title already seen: every tab in this window was tried.
+                guard seen.insert(title).inserted else { break }
+                AXUIElementPerformAction(next, kAXPressAction as CFString)
+                try? await Task.sleep(for: .milliseconds(80))
             }
-            if let index = matchingTitle(title, in: titles) {
-                AXUIElementPerformAction(window, kAXRaiseAction as CFString)
-                AXUIElementPerformAction(tabs[index], kAXPressAction as CFString)
-                return
-            }
-        }
-        let titles = windows.map { (attribute($0, kAXTitleAttribute) as String?) ?? "" }
-        if let index = matchingTitle(title, in: titles) {
-            AXUIElementPerformAction(windows[index], kAXRaiseAction as CFString)
         }
     }
 
-    private static func tabs(in element: AXUIElement, insideTabGroup: Bool = false) -> [AXUIElement] {
-        let role: String? = attribute(element, kAXRoleAttribute)
-        if role == "AXTab" || role == "AXTabButton" || (insideTabGroup && role == kAXRadioButtonRole) {
-            return [element]
+    private static func isTrusted() -> Bool {
+        if AXIsProcessTrusted() { return true }
+        guard !promptedForAccess else { return false }
+        promptedForAccess = true
+        return AXIsProcessTrustedWithOptions(["AXTrustedCheckOptionPrompt": true] as CFDictionary)
+    }
+
+    private static func menuItem(in element: AXUIElement, titled title: String, depth: Int = 0) -> AXUIElement? {
+        let root: AXUIElement? = depth == 0 ? attribute(element, kAXMenuBarAttribute) : element
+        guard let root, depth < 5 else { return nil }
+        if depth > 0, (attribute(root, kAXTitleAttribute) as String?) == title { return root }
+        for child in attribute(root, kAXChildrenAttribute) ?? [AXUIElement]() {
+            if let found = menuItem(in: child, titled: title, depth: depth + 1) { return found }
         }
-        if role == kAXTabGroupRole, let tabs: [AXUIElement] = attribute(element, kAXTabsAttribute), !tabs.isEmpty {
-            return tabs
+        return nil
+    }
+
+    /// Writes Warp's accessibility tree (role, title, description, actions) to `path`.
+    static func probe(to path: String) {
+        let trusted = AXIsProcessTrustedWithOptions(["AXTrustedCheckOptionPrompt": true] as CFDictionary)
+        var lines = ["trusted: \(trusted)"]
+        func walk(_ element: AXUIElement, _ depth: Int) {
+            guard depth < 14 else { return }
+            let role: String = attribute(element, kAXRoleAttribute) ?? "?"
+            let title: String = attribute(element, kAXTitleAttribute) ?? ""
+            let description: String = attribute(element, kAXDescriptionAttribute) ?? ""
+            let actions: [String] = { var names: CFArray?; AXUIElementCopyActionNames(element, &names); return names as? [String] ?? [] }()
+            lines.append(String(repeating: " ", count: depth) + "\(role) | \(title.prefix(80)) | \(description.prefix(60)) | \(actions.joined(separator: ","))")
+            for child in attribute(element, kAXChildrenAttribute) ?? [AXUIElement]() { walk(child, depth + 1) }
         }
-        if role == kAXTextAreaRole || role == kAXScrollAreaRole { return [] }
-        let children: [AXUIElement] = attribute(element, kAXChildrenAttribute) ?? []
-        return children.flatMap { tabs(in: $0, insideTabGroup: insideTabGroup || role == kAXTabGroupRole) }
+        for app in NSWorkspace.shared.runningApplications where app.bundleIdentifier?.hasPrefix("dev.warp.") == true {
+            app.activate()
+            Thread.sleep(forTimeInterval: 0.5)
+            walk(AXUIElementCreateApplication(app.processIdentifier), 0)
+        }
+        try? lines.joined(separator: "\n").write(toFile: path, atomically: true, encoding: .utf8)
     }
 
     private static func attribute<T>(_ element: AXUIElement, _ name: String) -> T? {
