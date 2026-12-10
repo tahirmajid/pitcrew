@@ -9,11 +9,13 @@ enum Jump {
         var pid = item.pid
         while pid > 1 {
             if let app = NSRunningApplication(processIdentifier: pid), app.activationPolicy == .regular {
-                app.activate()
-                if app.bundleIdentifier?.hasPrefix("dev.warp.") == true, isTrusted(), let marker = markTab(of: item) {
-                    let warp = pid
-                    Task { @MainActor in await cycleToTab(pid: warp, marker: marker) }
+                guard app.bundleIdentifier?.hasPrefix("dev.warp.") == true, isTrusted(), let marker = markTab(of: item) else {
+                    app.activate()
+                    return
                 }
+                app.activate()
+                let warp = pid
+                Task { @MainActor in _ = await cycleToTab(pid: warp, marker: marker) }
                 return
             }
             var info = kinfo_proc()
@@ -47,25 +49,47 @@ enum Jump {
 
     /// Warp exposes no tabs to Accessibility, only its menus and the window title of the active tab,
     /// so press "Switch to Next Tab" in each window until the title shows the marker.
-    private static func cycleToTab(pid: pid_t, marker: String) async {
+    /// Warp exposes no tabs to Accessibility, only its menus and the active tab's window title,
+    /// so press "Switch to Next Tab" until the title shows the marker. Fast first, then the slow walk.
+    private static func cycleToTab(pid: pid_t, marker: String) async -> Bool {
+        if await walkTabs(pid: pid, marker: marker, settle: 30) { return true }
+        return await walkTabs(pid: pid, marker: marker, settle: 120)
+    }
+
+    private static func walkTabs(pid: pid_t, marker: String, settle: Int) async -> Bool {
         let app = AXUIElementCreateApplication(pid)
-        guard let next = menuItem(in: app, titled: "Switch to Next Tab") else { return }
-        try? await Task.sleep(for: .milliseconds(150))
+        guard let next = menuItem(in: app, titled: "Switch to Next Tab") else { return false }
+        try? await Task.sleep(for: .milliseconds(100))
         let windows: [AXUIElement] = attribute(app, kAXWindowsAttribute) ?? []
         for window in windows {
             AXUIElementPerformAction(window, kAXRaiseAction as CFString)
             AXUIElementSetAttributeValue(app, kAXFocusedWindowAttribute as CFString, window)
-            try? await Task.sleep(for: .milliseconds(80))
+            var title = await steadyTitle(of: window, after: nil, settle: settle)
             var seen = Set<String>()
             for _ in 0..<40 {
-                let title: String = attribute(window, kAXTitleAttribute) ?? ""
-                if matchingTitle(marker, in: [title]) != nil { return }
+                if matchingTitle(marker, in: [title]) != nil { return true }
                 // Back at a title already seen: every tab in this window was tried.
                 guard seen.insert(title).inserted else { break }
                 AXUIElementPerformAction(next, kAXPressAction as CFString)
-                try? await Task.sleep(for: .milliseconds(80))
+                title = await steadyTitle(of: window, after: title, settle: settle)
             }
         }
+        return false
+    }
+
+    /// The window title once it is non-empty, differs from `previous` and holds for `settle` ms (gives up after ~1 s).
+    private static func steadyTitle(of window: AXUIElement, after previous: String?, settle: Int) async -> String {
+        var last = ""
+        var heldFor = 0
+        for _ in 0..<(1000 / 15) {
+            try? await Task.sleep(for: .milliseconds(15))
+            let title: String = attribute(window, kAXTitleAttribute) ?? ""
+            if title.isEmpty || title == previous { heldFor = 0; continue }
+            heldFor = title == last ? heldFor + 15 : 0
+            last = title
+            if heldFor >= settle { return title }
+        }
+        return last.isEmpty ? (previous ?? "") : last
     }
 
     private static func isTrusted() -> Bool {
