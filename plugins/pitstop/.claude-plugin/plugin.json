@@ -1,6 +1,6 @@
 {
   "name": "pitstop",
-  "version": "0.1.0",
+  "version": "0.2.0",
   "description": "Send Claude Code prompts and alerts to the Pitstop Mac app.",
   "author": { "name": "Tahir Majid" }
 }
