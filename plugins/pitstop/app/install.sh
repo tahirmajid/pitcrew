@@ -1,7 +1,7 @@
 #!/bin/sh
 set -eu
 app_dir=$(CDPATH='' cd -- "$(dirname -- "$0")" && pwd)
-source_app="$app_dir/build/Products/Release/Pitstop.app"
+source_app="$app_dir/build/Build/Products/Release/Pitstop.app"
 destination="$HOME/Applications/Pitstop.app"
 if [ ! -d "$source_app" ]; then
     printf '%s\n' 'Run build.sh before installing Pitstop.' >&2
