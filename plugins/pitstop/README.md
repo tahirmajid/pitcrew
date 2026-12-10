@@ -10,7 +10,7 @@ The hook includes the branch, last assistant text and session-mesh address when 
 
 ## The Mac app
 
-Build and install it with `app/build.sh` and then `app/install.sh`, which copies `Pitstop.app` to `~/Applications` and opens it. It registers itself as a login item on first launch.
+In the notch, Hide folds the popup for that item; it stays in the menu-bar list until it is answered or the session moves on. Build and install it with `app/build.sh` and then `app/install.sh`, which copies `Pitstop.app` to `~/Applications` and opens it. It registers itself as a login item on first launch.
 
 Jump needs Accessibility (System Settings › Privacy & Security › Accessibility). Warp shows no tabs to Accessibility, so Jump writes a marker title to the session's TTY and steps through tabs with Warp's own "Switch to Next Tab" until the window title matches. Expect a short flicker. Claude Code sets its own title again on its next update.
 

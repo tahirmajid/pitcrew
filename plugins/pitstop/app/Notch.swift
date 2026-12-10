@@ -199,7 +199,7 @@ final class Notch {
                     HStack(alignment: .top, spacing: 14) {
                         badge
                         ScrollView {
-                            PromptView(item: item, inbox: inbox) { notch.jump(item) }
+                            PromptView(item: item, inbox: inbox, jump: { notch.jump(item) }, hide: { notch.fold() })
                                 .padding(.trailing, 4)
                                 .fixedSize(horizontal: false, vertical: true)
                                 .onGeometryChange(for: CGFloat.self, of: { $0.size.height }) { height in

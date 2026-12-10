@@ -148,6 +148,13 @@ struct PromptView: View {
     let item: Item
     let inbox: Inbox
     let jump: () -> Void
+    /// Notch only: folds the notch; the item stays in the menu-bar list until it is answered.
+    var hide: (() -> Void)?
+
+    @ViewBuilder private var actions: some View {
+        if let hide { Button("Hide", action: hide) }
+        Button("Jump", action: jump)
+    }
 
     var body: some View {
         VStack(alignment: .leading, spacing: 10) {
@@ -177,7 +184,7 @@ struct PromptView: View {
                             .disabled(answer == nil)
                         }
                         Spacer()
-                        Button("Jump", action: jump)
+                        actions
                     }
                 }
             case .permission(let tool, let summary, let rule, let canAllow):
@@ -196,7 +203,7 @@ struct PromptView: View {
                         }
                         Button("Deny") { decide(.deny) }
                         Spacer()
-                        Button("Jump", action: jump)
+                        actions
                     }
                 }
             case .pill:
@@ -208,7 +215,7 @@ struct PromptView: View {
                     Label("Sent", systemImage: "checkmark.circle")
                         .foregroundStyle(.secondary)
                     Spacer()
-                    Button("Jump", action: jump)
+                    actions
                 }
             }
             if let error = inbox.errors[item.id] {
