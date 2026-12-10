@@ -19,6 +19,11 @@
       "description": "Coordinate several Claude Code sessions on one project: roles, peer messaging, presence band, locks, PR sign-off gates and ticket claims"
     },
     {
+      "name": "pitstop",
+      "source": "./plugins/pitstop",
+      "description": "Answer Claude Code prompts from the Pitstop Mac app and see session alerts"
+    },
+    {
       "name": "codex-house",
       "source": "./plugins/codex-house",
       "description": "House rules for delegating to OpenAI Codex via codex@codex-plugin (SSS135): role presets, handoff brief, Result format, failure fallback"
