@@ -40,7 +40,15 @@ final class Notch {
     func update(arrivals: [Item]) {
         let present = Set(inbox.items.map(\.id))
         queue.removeAll { !present.contains($0.id) }
-        queue.append(contentsOf: arrivals)
+        // Hooks older than 0.3.0 still send an end-of-turn Done pill; drop it until those sessions restart.
+        for item in arrivals {
+            if case .pill(.done, _) = item.payload {
+                log.info("dropped \(item.id, privacy: .public): done pill")
+                inbox.spool.remove(item)
+            } else {
+                queue.append(item)
+            }
+        }
         for item in arrivals { log.info("arrived \(item.id, privacy: .public) kind=\(String(describing: item.payload).prefix(40), privacy: .public)") }
         if let current, !present.contains(current.id) {
             log.info("fold \(current.id, privacy: .public): item file removed")
