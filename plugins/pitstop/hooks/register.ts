@@ -3,7 +3,7 @@ import type { BuiltinToolInputs, EngineInterface, Register, ToolCallResult } fro
 import { debug, publish, readObject, remove, spool, validId, waitForAnswer } from './spool'
 
 type Question = BuiltinToolInputs['AskUserQuestion']['questions'][number]
-type Style = 'done' | 'info' | 'success' | 'error'
+type Style = 'info' | 'success' | 'error'
 
 function questionAnswers(value: unknown, questions: Question[]) {
   if (!value || typeof value !== 'object' || Array.isArray(value)) return
@@ -103,11 +103,6 @@ export const register: Register = on => {
   on('tool.call', { tool: 'mcp__pitstop__alert' }, async ($, e, next) => {
     const style = e.kind === 'success' || e.kind === 'error' ? e.kind : 'info'
     if (await pill($, style, String(e.message), next.signal)) return { result: 'Alert shown.' }
-    return next(e)
-  })
-
-  on('turn.complete', async ($, e, next) => {
-    if (!e.agentId) await pill($, 'done', 'Done — your turn', next.signal)
     return next(e)
   })
 

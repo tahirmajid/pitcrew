@@ -159,18 +159,16 @@ test('session end removes only items and answers belonging to that session', asy
   expect([...fx.files.keys()]).toEqual([`${ROOT}/items/other.json`, `${ROOT}/answers/other.json`])
 })
 
-test('the alert tool and main-agent completion publish pills', async ($, on) => {
+test('the alert tool publishes a pill and turn completion does not', async ($, on) => {
   const fx = fixture(on)
   await $.session.start({ cwd: CWD, surface: 'terminal', isInteractive: true })
   const result = await $.tool.call({ tool: 'mcp__pitstop__alert', kind: 'success', message: 'CI\npassed' })
   const turn = { turnId: 'turn', answer: 'Finished', reason: 'answer', durationMs: 100, isAborted: false } as const
   await $.turn.complete({ ...turn, agentId: 'subagent' })
-  expect(fx.published).toHaveLength(1)
   await $.turn.complete(turn)
   expect(result.result).toBe('Alert shown.')
   expect(fx.published).toEqual([
     expect.objectContaining({ kind: 'pill', style: 'success', message: 'CI passed' }),
-    expect.objectContaining({ kind: 'pill', style: 'done', message: 'Done — your turn' }),
   ])
   expect(fx.launched()).toBe(0)
 })

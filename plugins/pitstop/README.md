@@ -2,7 +2,7 @@
 
 Pitstop sends Claude Code questions, tool permission prompts and alerts to the Pitstop Mac app. You can answer questions in the app or in the terminal. Claude Code uses the first answer it receives.
 
-Install the hook with `/plugin install pitstop@pitcrew`. The hook writes to `~/.claude/pitstop/` and tries to open the Mac app in the background when a prompt arrives. Pills come from the `alert` tool and the end of a main-agent turn.
+Install the hook with `/plugin install pitstop@pitcrew`. The hook writes to `~/.claude/pitstop/` and tries to open the Mac app in the background when a prompt arrives. Pills come only from the `alert` tool.
 
 When a tool asks for permission, use **Deny** in Pitstop to refuse it or **Jump** to open the terminal. Approve tool calls and save allow rules in the terminal. Sessions whose configured permission mode is `auto`, `dontAsk` or `bypassPermissions` send no permission items. In auto mode the classifier approves most calls silently, and a hook can't tell a dialog waiting on you from a command that is still running.
 
