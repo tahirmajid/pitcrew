@@ -6,7 +6,7 @@ Install the hook with `/plugin install pitstop@pitcrew`. The hook writes to `~/.
 
 When a tool asks for permission, use **Deny** in Pitstop to refuse it or **Jump** to open the terminal. Approve tool calls and save allow rules in the terminal. Sessions whose configured permission mode is `auto`, `dontAsk` or `bypassPermissions` send no permission items. In auto mode the classifier approves most calls silently, and a hook can't tell a dialog waiting on you from a command that is still running.
 
-The hook includes the branch, last assistant text and session-mesh address when it can read them. This version of the mod API does not expose the session title or Warp’s tab title, so both fields are omitted.
+The hook includes the branch, last assistant text and session-mesh address when it can read them. The mod API does not expose the session title, so the hook reads it from the transcript: the `/rename` title, else the auto title. Warp’s tab title is omitted.
 
 ## The Mac app
 

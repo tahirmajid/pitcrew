@@ -40,6 +40,19 @@ async function meshAddress($: Engine, root: string, pid: number, sessionId: stri
   if (typeof row.level === 'number' && typeof row.n === 'number') return `${row.project}-L${row.level}-s${row.n}`
 }
 
+// The /rename title wins over the auto title; the mod API exposes neither, so read the transcript.
+async function sessionTitle($: Engine, root: string, sessionId: string) {
+  const out = await run($, ['sh', '-c', [
+    'f=$(ls "$1"/projects/*/"$2".jsonl 2>/dev/null | head -n 1); [ -n "$f" ] || exit 0',
+    't=$(grep -oE \'"customTitle":"([^"\\\\]|\\\\.)*"\' "$f" | tail -n 1)',
+    '[ -n "$t" ] || t=$(grep -oE \'"aiTitle":"([^"\\\\]|\\\\.)*"\' "$f" | tail -n 1)',
+    'printf %s "${t#*:}"',
+  ].join('\n'), 'sh', root.slice(0, root.lastIndexOf('/')), sessionId])
+  if (!out) return
+  const title = JSON.parse(out)
+  return typeof title === 'string' && title.trim() ? title.trim() : undefined
+}
+
 async function itemFields($: Engine, root: string, cwd: string, sessionId: string, agentId?: string) {
   const [pidText, gitRoot, branch, messages, now] = await Promise.all([
     run($, ['sh', '-c', 'printf %s "$PPID"']),
@@ -50,14 +63,17 @@ async function itemFields($: Engine, root: string, cwd: string, sessionId: strin
   ])
   const pid = Number(pidText)
   if (!Number.isSafeInteger(pid) || pid < 1) throw new Error('Claude PID is unavailable')
-  const mesh = await meshAddress($, root, pid, sessionId).catch(() => undefined)
+  const [mesh, title] = await Promise.all([
+    meshAddress($, root, pid, sessionId).catch(() => undefined),
+    validId.test(sessionId) ? sessionTitle($, root, sessionId).catch(() => undefined) : undefined,
+  ])
   const lastText = Array.isArray(messages)
     ? messages.findLast(m => m.role === 'assistant' && m.text.trim())?.text.trim()
     : undefined
   const context = lastText ? [...lastText].slice(0, 300).join('') : undefined
   return {
     v: 1, sessionId, pid, cwd, project: (gitRoot || cwd).split('/').filter(Boolean).at(-1) ?? '/',
-    createdAt: new Date(now).toISOString(), branch: branch || undefined, mesh, context,
+    createdAt: new Date(now).toISOString(), branch: branch || undefined, title, mesh, context,
   }
 }
 

@@ -195,8 +195,8 @@ final class Notch {
                     HStack(spacing: 14) {
                         badge
                         VStack(alignment: .leading, spacing: 3) {
-                            Text(item.location).font(.system(size: 14, weight: .semibold))
-                            Text(message).font(.system(size: 12.5)).foregroundStyle(.white.opacity(0.72))
+                            Text(item.sessionName ?? item.location).font(.system(size: 14, weight: .semibold))
+                            Text(item.sessionName == nil ? message : "\(message)  ·  \(item.location)").font(.system(size: 12.5)).foregroundStyle(.white.opacity(0.72))
                         }
                         .lineLimit(1)
                         Spacer()

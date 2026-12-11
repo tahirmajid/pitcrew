@@ -32,7 +32,7 @@ Common fields:
 | `cwd` | string | |
 | `project` | string | last path part of the repo or worktree root |
 | `branch` | string? | current git branch |
-| `title` | string? | session title |
+| `title` | string? | session title: the `/rename` title, else the auto title |
 | `mesh` | string? | session-mesh address (e.g. `lending-v3-implementer`) when joined |
 | `context` | string? | last assistant text before the prompt, at most 300 chars |
 | `tabTitle` | string? | text the app matches against Warp tab titles to focus the tab |

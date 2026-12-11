@@ -159,9 +159,9 @@ struct PromptView: View {
     var body: some View {
         VStack(alignment: .leading, spacing: 10) {
             VStack(alignment: .leading, spacing: 2) {
-                Text(item.location).font(.subheadline.weight(.semibold))
-                if let name = item.sessionName {
-                    Text(name).font(.caption).foregroundStyle(.secondary)
+                Text(item.sessionName ?? item.location).font(.subheadline.weight(.semibold))
+                if item.sessionName != nil {
+                    Text(item.location).font(.caption).foregroundStyle(.secondary)
                 }
             }
             if let context = item.context, !context.isEmpty {

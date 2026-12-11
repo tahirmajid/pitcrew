@@ -39,7 +39,7 @@ struct Item: Decodable, Identifiable {
     let payload: Payload
 
     var location: String { [project, branch].compactMap { $0 }.joined(separator: " · ") }
-    var sessionName: String? { mesh ?? title }
+    var sessionName: String? { title ?? mesh }
     var isPill: Bool {
         if case .pill = payload { return true }
         return false
