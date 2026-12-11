@@ -179,22 +179,21 @@ final class Notch {
         var body: some View {
             VStack(spacing: 0) {
                 if case .pill(_, let message) = item.payload {
-                    Button { notch.jump(item) } label: {
-                        HStack(spacing: 14) {
-                            badge
-                            VStack(alignment: .leading, spacing: 3) {
-                                Text(item.sessionName ?? item.location).font(.system(size: 14, weight: .semibold))
-                                Text(message).font(.system(size: 12.5)).foregroundStyle(.white.opacity(0.72))
-                            }
-                            .lineLimit(1)
-                            Spacer()
+                    HStack(spacing: 14) {
+                        badge
+                        VStack(alignment: .leading, spacing: 3) {
+                            Text(item.location).font(.system(size: 14, weight: .semibold))
+                            Text(message).font(.system(size: 12.5)).foregroundStyle(.white.opacity(0.72))
                         }
-                        .padding(.horizontal, 28)
-                        .frame(height: 57)
-                        .contentShape(Rectangle())
+                        .lineLimit(1)
+                        Spacer()
+                        Button("Hide") { notch.fold() }
+                        Button("Jump") { notch.jump(item) }
+                            .accessibilityHint("Jump to session")
                     }
-                    .buttonStyle(.plain)
-                    .accessibilityHint("Jump to session")
+                    .controlSize(.small)
+                    .padding(.horizontal, 28)
+                    .frame(height: 57)
                 } else {
                     HStack(alignment: .top, spacing: 14) {
                         badge
