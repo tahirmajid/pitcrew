@@ -1,5 +1,8 @@
 import AppKit
 import SwiftUI
+import os
+
+private let log = Logger(subsystem: "dev.tahirmajid.pitstop", category: "notch")
 
 @MainActor
 @Observable
@@ -38,7 +41,9 @@ final class Notch {
         let present = Set(inbox.items.map(\.id))
         queue.removeAll { !present.contains($0.id) }
         queue.append(contentsOf: arrivals)
+        for item in arrivals { log.info("arrived \(item.id, privacy: .public) kind=\(String(describing: item.payload).prefix(40), privacy: .public)") }
         if let current, !present.contains(current.id) {
+            log.info("fold \(current.id, privacy: .public): item file removed")
             fold()
         } else {
             showNext()
@@ -47,7 +52,10 @@ final class Notch {
 
     private func showNext() {
         guard current == nil, !closing, !queue.isEmpty,
-              let screen = NSScreen.screens.first(where: { $0.safeAreaInsets.top > 0 }) ?? NSScreen.main else { return }
+              let screen = NSScreen.screens.first(where: { $0.safeAreaInsets.top > 0 }) ?? NSScreen.main else {
+            if !queue.isEmpty { log.info("show skipped: current=\(self.current?.id ?? "nil", privacy: .public) closing=\(self.closing) screen=\(NSScreen.main != nil)") }
+            return
+        }
         let item = queue.removeFirst()
         current = item
         expanding = true
@@ -63,6 +71,7 @@ final class Notch {
         panel.contentView = host
         panel.setFrame(collapsedFrame, display: false)
         panel.orderFrontRegardless()
+        log.info("show \(item.id, privacy: .public) screen=\(NSStringFromRect(screen.frame), privacy: .public) notch=\(self.notchHeight) visible=\(self.panel.isVisible) onActiveSpace=\(self.panel.isOnActiveSpace) frame=\(NSStringFromRect(self.panel.frame), privacy: .public)")
 
         let height = item.isPill ? 66 : min(250, maxContentHeight) + 22
         NSAnimationContext.runAnimationGroup({ context in
@@ -72,6 +81,7 @@ final class Notch {
         }, completionHandler: { [weak self] in
             MainActor.assumeIsolated {
                 guard let self, self.current?.id == item.id, !self.closing else { return }
+                log.info("expanded \(item.id, privacy: .public) frame=\(NSStringFromRect(self.panel.frame), privacy: .public) visible=\(self.panel.isVisible)")
                 self.expanding = false
                 if let height = self.measuredHeight { self.resize(to: height) }
                 self.resumeTimer()
@@ -135,11 +145,13 @@ final class Notch {
         timer = Task { [weak self, remaining] in
             try? await Task.sleep(for: .seconds(remaining))
             guard !Task.isCancelled else { return }
+            log.info("fold: timer ended")
             self?.fold()
         }
     }
 
     private func jump(_ item: Item) {
+        log.info("jump \(item.id, privacy: .public)")
         Jump.to(item)
         fold()
     }
