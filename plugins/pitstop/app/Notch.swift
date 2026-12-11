@@ -34,7 +34,20 @@ final class Notch {
         panel.hidesOnDeactivate = false
         panel.canHide = false
         panel.acceptsMouseMovedEvents = true
-        panel.collectionBehavior = [.canJoinAllSpaces, .fullScreenAuxiliary, .stationary]
+        panel.collectionBehavior = [.canJoinAllSpaces, .fullScreenAuxiliary, .stationary, .ignoresCycle]
+        // macOS can leave the panel on another Space (seen with full-screen Spaces); bring it back on every switch.
+        NSWorkspace.shared.notificationCenter.addObserver(
+            forName: NSWorkspace.activeSpaceDidChangeNotification, object: nil, queue: .main
+        ) { [weak self] _ in
+            MainActor.assumeIsolated { self?.ensureOnActiveSpace("space changed") }
+        }
+    }
+
+    private func ensureOnActiveSpace(_ reason: String) {
+        guard current != nil, !closing, !panel.isOnActiveSpace else { return }
+        log.info("reshow \(self.current?.id ?? "", privacy: .public): \(reason, privacy: .public)")
+        panel.orderOut(nil)
+        panel.orderFrontRegardless()
     }
 
     func update(arrivals: [Item]) {
@@ -91,6 +104,7 @@ final class Notch {
                 guard let self, self.current?.id == item.id, !self.closing else { return }
                 log.info("expanded \(item.id, privacy: .public) frame=\(NSStringFromRect(self.panel.frame), privacy: .public) visible=\(self.panel.isVisible)")
                 self.expanding = false
+                self.ensureOnActiveSpace("off the active Space after expanding")
                 if let height = self.measuredHeight { self.resize(to: height) }
                 self.resumeTimer()
             }
