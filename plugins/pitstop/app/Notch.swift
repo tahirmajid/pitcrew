@@ -54,6 +54,7 @@ final class Notch {
         measuredHeight = nil
         hovered = false
         remaining = style(for: item).seconds
+        NSSound(named: style(for: item).sound)?.play()
         screenFrame = screen.frame
         notchHeight = max(screen.safeAreaInsets.top, 32)
         maxContentHeight = min(560, screen.visibleFrame.height - 48)
@@ -143,7 +144,7 @@ final class Notch {
         fold()
     }
 
-    private func style(for item: Item) -> (color: Color, symbol: String, seconds: Double) {
+    private func style(for item: Item) -> (color: Color, symbol: String, seconds: Double, sound: String) {
         let style: Item.Style
         switch item.payload {
         case .pill(let pillStyle, _): style = pillStyle
@@ -151,11 +152,11 @@ final class Notch {
         case .question: style = .info
         }
         switch style {
-        case .permission: return (Color(red: 1, green: 0.62, blue: 0.20), "hand.raised.fill", 20)
-        case .done: return (Color(red: 0.85, green: 0.47, blue: 0.34), "sparkles", 7)
-        case .success: return (Color(red: 0.20, green: 0.84, blue: 0.45), "checkmark.circle.fill", 10)
-        case .error: return (Color(red: 1, green: 0.30, blue: 0.30), "xmark.octagon.fill", 15)
-        case .info: return (Color(red: 0.40, green: 0.60, blue: 1), "bell.fill", item.isPill ? 8 : 20)
+        case .permission: return (Color(red: 1, green: 0.62, blue: 0.20), "hand.raised.fill", 20, "Funk")
+        case .done: return (Color(red: 0.85, green: 0.47, blue: 0.34), "sparkles", 7, "Pop")
+        case .success: return (Color(red: 0.20, green: 0.84, blue: 0.45), "checkmark.circle.fill", 10, "Glass")
+        case .error: return (Color(red: 1, green: 0.30, blue: 0.30), "xmark.octagon.fill", 15, "Basso")
+        case .info: return (Color(red: 0.40, green: 0.60, blue: 1), "bell.fill", item.isPill ? 8 : 20, "Ping")
         }
     }
 
@@ -170,7 +171,7 @@ final class Notch {
         let item: Item
         let inbox: Inbox
         let notch: Notch
-        let style: (color: Color, symbol: String, seconds: Double)
+        let style: (color: Color, symbol: String, seconds: Double, sound: String)
         let width: CGFloat
         let notchHeight: CGFloat
         let maxContentHeight: CGFloat
