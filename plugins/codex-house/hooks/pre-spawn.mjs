@@ -8,7 +8,7 @@ import { countSpawn, ensureHandoffExcluded, git, saveSpawnHead, spawnCounts } fr
 const ALWAYS_CLAUDE = /review|^(web-fetch|claude-code-guide|statusline-setup)$/i
 /** Verdicts under which Claude subagents only review. */
 const CODEX_ONLY = new Set(['codex-all', 'orchestrate'])
-/** How many more Claude jobs than Codex jobs a session may start under a 50-50 verdict. */
+/** How far either side may get ahead of the other under a 50-50 verdict. */
 const SPLIT_SLACK = 2
 const EXEMPT = 'If Codex can\'t do this job (Slack, Snowflake, gh, push, downloads), put a line "claude-only: <reason>" in the prompt and send it again.'
 
@@ -32,6 +32,12 @@ try {
   if (type.startsWith('codex:')) {
     if (!String(tool.name ?? '').trim()) {
       deny('add a unique kebab-case `name` to this Agent call (for example `fix-login-null`) and send it again. The tool schema may not list `name`, but the call accepts it. A missing name is no reason to use a Claude subagent.')
+    }
+    if (!/^\s*codex-only:\s*\S/im.test(String(tool.prompt ?? '')) && verdict() === '50-50') {
+      const { claude, codex } = spawnCounts(input.session_id)
+      if (codex - claude >= SPLIT_SLACK) {
+        deny(`the usage verdict is 50-50 and this session has started ${codex} Codex jobs against ${claude} Claude jobs. Send this one to a Claude subagent (runner or Explore for legwork, implementer for a decided change, device-runner for device work). If only Codex can do it, put a line "codex-only: <reason>" in the prompt and send it again.`)
+      }
     }
     countSpawn(input.session_id, 'codex')
     const cwd = input.cwd || process.cwd()

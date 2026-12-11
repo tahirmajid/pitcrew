@@ -36,7 +36,7 @@ Before each batch run `python3 -I <this skill's directory>/usage-balance.py` and
 
 ## Enforcement
 
-A hook checks the verdict before every Agent call, including the ones a subagent makes. Under `orchestrate` (or `codex-all` from a custom script) it refuses Claude subagents other than reviewers. Under a `50-50` verdict it refuses a Claude subagent once the session has started two more Claude jobs than Codex jobs. For a job on the "never Codex" list, put a line `claude-only: <reason>` in the prompt. `CODEX_HOUSE_USAGE_SCRIPT` points the hook at a different verdict script.
+A hook checks the verdict before every Agent call, including the ones a subagent makes. Under `orchestrate` (or `codex-all` from a custom script) it refuses Claude subagents other than reviewers. Under a `50-50` verdict it refuses a Claude subagent once the session has started two more Claude jobs than Codex jobs, and a Codex job once it has started two more Codex jobs than Claude jobs (escape: a `codex-only: <reason>` line). For a job on the "never Codex" list, put a line `claude-only: <reason>` in the prompt. `CODEX_HOUSE_USAGE_SCRIPT` points the hook at a different verdict script.
 
 ## Setup for the Claude numbers
 

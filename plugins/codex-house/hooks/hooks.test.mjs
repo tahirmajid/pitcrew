@@ -6,15 +6,18 @@ import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { test } from 'node:test'
 
-const hook = (name, input, env = {}) =>
-  execFileSync('node', [join(import.meta.dirname, name)], { input: JSON.stringify(input), encoding: 'utf8', env: { ...process.env, ...env } })
-
 /** Returns the env that makes pre-spawn read the given verdict. */
 const verdictEnv = verdict => {
   const script = join(mkdtempSync(join(tmpdir(), 'codex-house-verdict-')), 'usage.py')
   writeFileSync(script, `print("verdict ${verdict}: test")\n`)
   return { CODEX_HOUSE_USAGE_SCRIPT: script }
 }
+
+/** Tests without a verdict of their own must not read this machine's. */
+const neutral = verdictEnv('codex-off')
+
+const hook = (name, input, env = {}) =>
+  execFileSync('node', [join(import.meta.dirname, name)], { input: JSON.stringify(input), encoding: 'utf8', env: { ...process.env, ...neutral, ...env } })
 
 /** Runs pre-spawn and returns its deny reason, or '' when the spawn goes through. */
 const denied = (tool_input, verdict, extra = {}) => {
@@ -92,4 +95,17 @@ test('pre-spawn keeps a 50-50 session within two Claude jobs of its Codex jobs',
   assert.match(spawn({ subagent_type: 'implementer' }), /2 Claude jobs against 0 Codex/)
   assert.equal(spawn({ subagent_type: 'codex:sol', name: 'a' }), '')
   assert.equal(spawn({ subagent_type: 'implementer' }), '')
+})
+
+test('pre-spawn keeps a 50-50 session within two Codex jobs of its Claude jobs', () => {
+  const env = verdictEnv('50-50')
+  const session_id = `test-${Date.now()}-split-codex`
+  const spawn = tool_input => hook('pre-spawn.mjs', { session_id, tool_input }, env)
+  assert.equal(spawn({ subagent_type: 'codex:sol', name: 'a' }), '')
+  assert.equal(spawn({ subagent_type: 'codex:sol', name: 'b' }), '')
+  assert.match(spawn({ subagent_type: 'codex:sol', name: 'c' }), /2 Codex jobs against 0 Claude/)
+  assert.equal(spawn({ subagent_type: 'codex:sol', name: 'c', prompt: 'codex-only: worktree job\nfix' }), '')
+  assert.equal(spawn({ subagent_type: 'implementer' }), '')
+  assert.equal(spawn({ subagent_type: 'implementer' }), '')
+  assert.equal(spawn({ subagent_type: 'codex:sol', name: 'd' }), '')
 })
