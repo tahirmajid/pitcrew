@@ -83,7 +83,7 @@ export const register: Register = on => {
     try {
       await $.tool.register({
         name: 'alert',
-        description: 'Show the user a Dynamic-Island alert dropping from the MacBook notch. Use when something needs their attention while they may be looking away: CI finished, a long build or test run ended, you are blocked on a decision.',
+        description: 'Show the user a one-line alert in the MacBook notch, with a sound. Use only when something needs them while they may be looking away: a long build, CI run or device walk finished, or you are blocked on something only they can do. For a question, use AskUserQuestion instead; Pitstop shows it in the notch already. One alert per event, never for progress or the end of a reply.',
         inputSchema: {
           type: 'object',
           properties: {
